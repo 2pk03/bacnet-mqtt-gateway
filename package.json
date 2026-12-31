@@ -30,7 +30,7 @@
     "mqtt": ">=5.18.0",
     "node-schedule": "^2.1.2",
     "swagger-ui-express": "^5.0.1",
-    "utf-8-validate": ">=6.1.0",
+    "utf-8-validate": ">=6.2.0",
     "winston": ">=3.19.0",
     "yaml": "^2.9.1"
   },
