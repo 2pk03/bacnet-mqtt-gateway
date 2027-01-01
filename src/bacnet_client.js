@@ -16,7 +16,12 @@ class BacnetClient extends EventEmitter {
     constructor(options = {}) {
         super();
         this.requestOptions = this._loadRequestOptions();
-        this.client = new bacnet({ apduTimeout: 10000 });
+        const clientOptions = { apduTimeout: 10000 };
+        const broadcastAddress = config.has('bacnet.broadcastAddress') && config.get('bacnet.broadcastAddress');
+        if (broadcastAddress) {
+            clientOptions.broadcastAddress = broadcastAddress;
+        }
+        this.client = new bacnet(clientOptions);
         this.deviceConfigs = new Map();
         this.deviceRuntime = new Map();
         this.schedules = new Map();

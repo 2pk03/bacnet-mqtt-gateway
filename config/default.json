@@ -15,6 +15,7 @@
     },
     "bacnet": {
         "configFolder": "./devices/",
+        "broadcastAddress": "",
         "maxSegments": 112,
         "maxAdpu": 5
     },
