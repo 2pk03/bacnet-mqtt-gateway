@@ -82,6 +82,7 @@ The Object Scan view includes a local demo scan on `localhost` or when the admin
     # Set BACNET_MAX_SEGMENTS=0 to disable segmentation if the target device doesn't support it.
     BACNET_MAX_SEGMENTS=112
     BACNET_MAX_ADPU=5
+    # BACNET_BROADCAST_ADDRESS=192.0.2.255
 
     # Polling / Runtime State
     POLLING_GLOBAL_CONCURRENCY=2
@@ -109,6 +110,12 @@ The Object Scan view includes a local demo scan on `localhost` or when the admin
     If `OPENAPI_SERVER_URL` is unset, the OpenAPI docs keep the localhost default; set it deliberately when exposing the API through a specific host, IP, reverse proxy, or DNS name.
     The original MQTT configuration using certificate paths in `config/default.json` has been replaced by username/password authentication via environment variables.
 TLS is optional: set `MQTT_TLS_ENABLED=true` and point to CA/client cert/key paths to connect to secure brokers.
+
+### BACnet discovery
+
+`PUT /api/bacnet/scan` sends one Who-Is request to `255.255.255.255` by default. If polling works but scans miss devices, set `BACNET_BROADCAST_ADDRESS` (`bacnet.broadcastAddress`) to the IPv4 broadcast address of the gateway interface on the BACnet network and restart the gateway.
+
+On Linux, look for `brd` in `ip -4 addr show` for that interface. For example, `192.0.2.10/24` uses `192.0.2.255`, while `192.0.2.10/25` uses `192.0.2.127`. The setting only changes the broadcast destination. Polling still uses each configured device address.
 
 ### Auth
 

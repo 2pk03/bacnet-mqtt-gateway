@@ -83,6 +83,7 @@ describe('BacnetClient', () => {
     });
 
     afterEach(() => {
+        jest.restoreAllMocks();
         jest.useRealTimers();
         delete process.env.NODE_CONFIG;
         delete process.env.NODE_ENV;
@@ -152,14 +153,26 @@ describe('BacnetClient', () => {
         cleanup(client);
     });
 
-    test('scanForDevices delegates to BACnet whoIs', async () => {
+    test.each([
+        [undefined, { apduTimeout: 10000 }],
+        ['192.0.2.255', { apduTimeout: 10000, broadcastAddress: '192.0.2.255' }]
+    ])('scanForDevices uses BACNET_BROADCAST_ADDRESS=%s', async (address, expectedOptions) => {
+        jest.replaceProperty(process, 'env', { ...process.env });
+        if (address === undefined) {
+            delete process.env.BACNET_BROADCAST_ADDRESS;
+        } else {
+            process.env.BACNET_BROADCAST_ADDRESS = address;
+        }
+        const bacnet = require('bacstack');
         const { BacnetClient } = require('../src/bacnet_client');
         const client = new BacnetClient({ runtimeState, bacnetConfig });
         await client.ready;
 
         client.scanForDevices();
 
-        expect(mockWhoIs).toHaveBeenCalled();
+        expect(bacnet).toHaveBeenCalledWith(expectedOptions);
+        expect(mockWhoIs).toHaveBeenCalledTimes(1);
+        expect(mockWhoIs).toHaveBeenCalledWith();
         cleanup(client);
     });
 
